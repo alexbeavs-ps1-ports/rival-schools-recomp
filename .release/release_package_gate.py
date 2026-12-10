@@ -51,11 +51,26 @@ def command(args, cwd=None):
     return subprocess.check_output(args, cwd=cwd, text=True, encoding='utf-8', errors='replace').strip()
 
 
+def set_programs(root):
+    """Program folders of a set (set.toml at the root), in set order; [] for one program."""
+    path = Path(root) / 'set.toml'
+    if not path.is_file():
+        return []
+    data = tomllib.loads(path.read_text(encoding='utf-8-sig'))
+    return [data['program'][name]['folder'] for name in data['set']['programs']]
+
+
 def committed_recipe_hashes(root):
     """Bind exact committed bytes; platform checkout conversion is not a new recipe."""
     root = Path(root)
     result = {}
-    for name in ('game.toml', 'catalog_identity.json', 'codegen_setup.c', 'CMakeLists.txt'):
+    names = ['game.toml', 'catalog_identity.json', 'codegen_setup.c', 'CMakeLists.txt']
+    programs = set_programs(root)
+    if programs:  # a set: the set file and host at the root, each program's recipe in its folder
+        names = ['set.toml', 'codegen_setup.c', 'CMakeLists.txt']
+        for folder in programs:
+            names += [folder + '/' + n for n in ('game.toml', 'catalog_identity.json', 'codegen_setup.c', 'CMakeLists.txt')]
+    for name in names:
         committed = subprocess.check_output(['git', '-C', str(root), 'show', 'HEAD:' + name])
         if (root / name).read_bytes() != committed:
             raise ValueError('recipe checkout differs from committed bytes: ' + name +
@@ -82,11 +97,19 @@ def source_contract(root, version):
     exe = explicit[1] if explicit else re.sub('[^A-Za-z0-9_]', '_', title)
     if not explicit and exe[0].isdigit():
         exe = '_' + exe
-    names = [exe, capture(codegen, r'\.exe_basename\s*=\s*"([^"]+)"'),
-             capture(wrapper, r'--exe-name\s+(?:"([^"]+)"|\'([^\']+)\'|([^\s\\]+))')]
+    programs = set_programs(root)
+    wrapped = capture(wrapper, r'--exe-name\s+(?:"([^"]+)"|\'([^\']+)\'|([^\s\\]+))')
+    if programs:
+        # A set: the setup host is named by [set] exe_name; codegen_setup.c names a program.
+        set_exe = tomllib.loads((root / 'set.toml').read_text(encoding='utf-8-sig'))['set']['exe_name']
+        names = [exe, set_exe, wrapped]
+    else:
+        names = [exe, capture(codegen, r'\.exe_basename\s*=\s*"([^"]+)"'), wrapped]
     if len(set(names)) != 1:
         raise ValueError('executable names differ: ' + repr(names))
-    if b'\r' in (root / 'scripts/package_setup_release.sh').read_bytes() or '--runtime-dir' not in wrapper or 'project-manifest.toml' not in wrapper:
+    # One program stages its runtime mods at the root; a set ships each program's catalog in its folder.
+    mods_ok = '--runtime-dir' in wrapper or (bool(programs) and '--set set.toml' in wrapper)
+    if b'\r' in (root / 'scripts/package_setup_release.sh').read_bytes() or not mods_ok or 'project-manifest.toml' not in wrapper:
         raise ValueError('wrapper requires LF, runtime mods, and project-manifest.toml')
     manifest = tomllib.loads((root / 'project-manifest.toml').read_text(encoding='utf-8-sig'))
     git = lambda *args: command(['git', '-C', str(root), *args])
@@ -109,7 +132,7 @@ def source_contract(root, version):
             'framework_commit': framework, 'framework_tree': tree, 'recomp_ui_commit': ui,
             'recomp_net_commit': git('-C', 'psxrecomp', 'rev-parse', 'HEAD:lib/recomp-net'),
             'rbengine_commit': git('-C', 'psxrecomp', 'rev-parse', 'HEAD:lib/retcomm-rbengine'),
-            'exe_name': exe, 'openbios_required': False}
+            'exe_name': exe, 'openbios_required': False, 'programs': programs}
     # An explicit source policy binds OpenBIOS identity. Publication still needs R4.
     policy_path = root / '.release/policy.json'
     if policy_path.exists():

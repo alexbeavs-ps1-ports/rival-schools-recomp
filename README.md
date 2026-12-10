@@ -12,17 +12,17 @@ Static recompilation of **Rival Schools: United by Fate** built on
 [psxrecomp](https://github.com/mstan/psxrecomp) and
 [recomp-ui](https://github.com/RetroPortingToolKit/recomp-ui).
 
-This is an owned-input setup kit. You supply your own SLUS-00681 disc image
-and your own SCPH-1001 (USA) BIOS dump; first-run setup generates and compiles the game on
+This is an owned-input setup kit. You supply your own disc images (SLUS-00681 and
+SLUS-00771) and your own SCPH-1001 (USA) BIOS dump; first-run setup generates and compiles the game on
 your machine. The kit and its release archives contain no game disc, retail BIOS,
 generated game code, or saved game.
 
 | | |
 |---|---|
 | Region | USA |
-| Disc serial | SLUS-00681 |
-| Discs | 1 |
-| Supported dump | Redump `Rival Schools - United by Fate (USA) (Disc 1) (Arcade Disc).cue` as CUE/BIN or CHD |
+| Disc serials | SLUS-00681 (Arcade Disc), SLUS-00771 (Evolution Disc) |
+| Discs | 2 |
+| Supported dumps | Redump `Rival Schools - United by Fate (USA) (Disc 1) (Arcade Disc).cue` and `(Disc 2) (Evolution Disc).cue`, as CUE/BIN or CHD |
 | BIOS | SCPH-1001 (USA), 524288 bytes, SHA-256 `71af94d1e47a68c11e8fdb9f8368040601514a42a5a399cda48c7d3bff1e99d3` |
 
 <!-- release-standard:bios -->
@@ -33,9 +33,9 @@ generated game code, or saved game.
 
 1. Download the setup ZIP for your platform from [Releases](https://github.com/Alexbeav/rival-schools-recomp/releases)
    and extract it into a writable folder.
-2. Start `Rival_Schools_Arcade` (`.exe` on Windows).
-3. In the setup wizard select your disc image (the Redump CUE, or a CHD of the
-   same dump) and your BIOS file.
+2. Start `Rival_Schools` (`.exe` on Windows).
+3. In the setup wizard select both disc images (the Redump CUEs, or CHDs of the
+   same dumps) and your BIOS file.
 4. Run Generate & rebuild and wait for the game to start. The first run compiles
    the game and takes several minutes.
 
@@ -69,38 +69,44 @@ shares the portable toolchain used by per-title launchers, and automates
 BIOS/ROM/save plumbing so you are not stuck repeating each game’s wizard by hand.
 <!-- /retcomm-readme-launcher -->
 
-## Two discs, two kits
+## Two discs, one install
 
 Rival Schools: United by Fate (USA) ships on two discs that are two separate
-programs. This kit is the **Arcade Disc** (disc 1, SLUS-00681). The **evolution disc** (disc 2, slus-00771) is its own kit:
-[Rival Schools: Evolution Disc](https://github.com/Alexbeav/rival-schools-evolution-recomp). Install the
-one you want to play; you need both kits (and both discs) for the full game.
+programs: the **Arcade Disc** (disc 1, SLUS-00681) and the **Evolution Disc**
+(disc 2, SLUS-00771). Setup builds both into one installation. The game window
+lists both discs and starts the program on the disc you choose. Both programs
+share one memory card folder, so the Evolution Disc can read the Arcade Disc's
+save as it does on the console; that carry-over has not been tested on the
+recompiled builds yet.
 
-Known limitation: on the original console the Evolution Disc reads the Arcade
-Disc's save. Each kit keeps its own `saves/` folder, so that carry-over does
-not happen by itself. Pointing both kits at one memory-card folder
-(`memcard_dir` in each kit's `game.toml`) should make the shared save visible
-to both programs, but this has not been tested on the recompiled builds yet.
-If you try it, report the result in a GitHub issue.
+| Path | What it holds |
+|---|---|
+| `set.toml` | The set: its programs, which disc boots which, the shared BIOS |
+| `CMakeLists.txt`, `codegen_setup.c/.h` | The set's setup program (`psxrecomp/tools/program_set.py init-host`) |
+| `programs/arcade/` | The Arcade Disc's project (SLUS-00681) |
+| `programs/evolution/` | The Evolution Disc's project (SLUS-00771) |
 
 ## Status
 
-Latest release: v0.1.3, built on psxrecomp pin I 0.1.23.
+Version 0.2.0 joins both discs into one game, built on psxrecomp pin I 0.1.23
+plus the one-window set launcher (psxrecomp `75c035e`). Version 0.1.x shipped the
+Arcade Disc alone; the Evolution Disc was the separate repository
+`rival-schools-evolution-recomp`.
 
-- Packages for Windows x64, Linux x64, macOS Apple Silicon and macOS Intel passed the CI build and package checks.
-- Replay check: on Windows, a build on pin I 0.1.23 played 1 of 1 recorded route to the end without a crash. That check compares memory, not the picture, and is not a play test.
+- Release CI builds and package-checks Windows x64, Linux x64, macOS Apple Silicon and macOS Intel.
 - Not claimed: full-game completion, audio fidelity or multiplayer. Setup and gameplay reports from Linux, macOS and Steam Deck are welcome.
 
-Known issues for the current version are in its [release notes](https://github.com/alexbeavs-ps1-ports/rival-schools-recomp/releases/tag/v0.1.3).
+Results for each version are in its [release notes](https://github.com/alexbeavs-ps1-ports/rival-schools-recomp/releases).
+
 ## Known issues
 
-- Save carry-over between the two discs: see *Two discs, two kits* above.
+- Save carry-over from the Arcade Disc to the Evolution Disc is untested.
 
 ## Diagnostic mode
 
 If the game crashes, freezes, or misbehaves, switch to the diagnostic build
 that first-run setup already produced (no recompiling): create an empty file
-named `diagnostic-mode.txt` next to `Rival_Schools_Arcade.exe` and start the game as
+named `diagnostic-mode.txt` next to `Rival_Schools_Arcade.exe` (or `Rival_Schools_Evolution_Disc.exe`) and start the game as
 usual, or run `Rival_Schools_Arcade.exe --diagnostic`. Reproduce the problem, quit, then
 run `Rival_Schools_Arcade.exe --collect-diagnostics`: it writes `diagnostics-<date>.zip`
 next to the exe. Attach that zip to a GitHub issue on this repository with a
@@ -115,7 +121,7 @@ must never be committed. Retail BIOS dumps are not redistributed and OpenBIOS is
 not shipped: this title is retail-BIOS-only, so first-run Generate needs your own
 legally dumped SCPH-1001 image.
 
-Default app icon: `assets/psxrecomp.ico` (and `.png` / `.svg`) — Retro-themed controller mark from `psxrecomp/assets/`. Windows builds embed it via `APP_ICON`.
+Default app icon: `programs/arcade/assets/psxrecomp.ico` (and `.png` / `.svg`) — Retro-themed controller mark from `psxrecomp/assets/`. Windows builds embed it via `APP_ICON`.
 
 Box art is not shipped in this kit or its repository. Redistribution permission for third-party cover images is unresolved, so the launcher runs without one.
 

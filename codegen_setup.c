@@ -1,5 +1,10 @@
-/* Title config for psxrecomp/host/psxrecomp_codegen_host.
- * Wired only when the build opts into -DPSX_SETUP_WIZARD=ON. */
+/* Written by psxrecomp/tools/program_set.py init-host
+ *
+ * Setup program of a set whose discs boot different programs. The config is
+ * set.toml: the wizard reads the set's discs from its [game] table, and
+ * psxrecomp_cli.py runs generate and rebuild once per program when its config
+ * has a [set] table. After setup this program forwards to the first program;
+ * the start scripts beside it start each program. */
 
 #include "codegen_setup.h"
 
@@ -7,28 +12,30 @@
 
 static const PsxrecompCodegenHostConfig kCodegenConfig = {
     .display_name = "Rival Schools: United by Fate",
-    .project_root_env = "RIVAL_SCHOOLS_UNITED_BY_FATE_PROJECT_ROOT",
-    .build_dir_env = "RIVAL_SCHOOLS_UNITED_BY_FATE_BUILD_DIR",
-    .force_setup_env = "RIVAL_SCHOOLS_UNITED_BY_FATE_FORCE_SETUP",
+    .project_root_env = "RIVAL_SCHOOLS_PROJECT_ROOT",
+    .build_dir_env = "RIVAL_SCHOOLS_BUILD_DIR",
+    .force_setup_env = "RIVAL_SCHOOLS_FORCE_SETUP",
     .psxrecomp_cli_relpath = "psxrecomp/psxrecomp_cli.py",
-    .seed_cfg_relpath = "game.toml",
-    .game_toml_relpath = "game.toml",
-    .gen_marker_relpath = "generated/SLUS_006.81_dispatch.c",
+    .seed_cfg_relpath = "set.toml",
+    .game_toml_relpath = "set.toml",
+    .gen_marker_relpath = "generated/program_set.generated",
     .build_dir_name = "build-release",
     .cmake_target = "psx-runtime",
     .exe_basename = "Rival_Schools_Arcade",
     .prepare_note =
-        "Uses your legal disc with the local psxrecomp SDK to generate "
-        "BIOS + game C, then cmake --build. The product lives under "
-        "build-release/; reopening this setup exe forwards there.",
+        "This game's discs are separate programs. Setup needs every disc: it "
+        "uses them with the local psxrecomp SDK to generate and build each "
+        "program, then puts them in build-release/ with one saves folder. "
+        "A start script per program appears next to this setup exe.",
     .prepare_note_windows =
-        "Uses your legal disc with the local psxrecomp SDK to generate "
-        "BIOS + game C, then quits and rebuilds via a helper. Afterward, "
-        "this setup exe forwards to build-release/ (bios, mods, settings).",
+        "This game's discs are separate programs. Setup needs every disc: it "
+        "generates each program, then quits and builds them via a helper. "
+        "Afterward build-release/ holds every program with one saves folder, "
+        "and a start script per program appears next to this setup exe.",
     .prepare_note_no_cmake =
-        "Uses your legal disc with the local psxrecomp SDK to generate "
-        "BIOS + game C. Rebuild into build-release/, then relaunch this "
-        "setup exe (it forwards to the product build).",
+        "This game's discs are separate programs. Setup needs every disc to "
+        "generate each program. Rebuild into build-release/, then use the "
+        "start scripts next to this setup exe.",
 };
 
 void psx_game_codegen_setup_apply(RecompLauncherCGameInfo* gi) {
@@ -42,4 +49,3 @@ void psx_game_codegen_relaunch_or_exit(const char* disc_path) {
 void psx_game_codegen_forward_if_built(int argc, char** argv) {
     psxrecomp_codegen_host_forward_if_built(&kCodegenConfig, argc, argv);
 }
-

@@ -1,3 +1,4 @@
+/* Written by psxrecomp/tools/program_set.py init-host */
 #ifndef CODEGEN_SETUP_H
 #define CODEGEN_SETUP_H
 

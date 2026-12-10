@@ -1,70 +1,35 @@
 [project]
 title = "Rival Schools: United by Fate"
 region = "USA"
-revision = "serial-bound source; retail revision not separately labeled"
 track = "recompilation"
-intended_audience = "player"
-commercial_use_possible = false
-representative_level = "existing aggregate package startup; full gameplay not claimed"
+status = "source_prepared_unqualified"
 
 [retail_identity]
-disc_count = 1
-serials = ["SLUS-00681"]
-executable_paths = ["disc/SLUS_006.81"]
-executable_sha256 = ""
-load_address = "0x80010000"
-entry_point = "0x80010008"
-program_model = "independent-program"
-
-[retail_identity.set]
-name = "rival-schools-united-by-fate-usa"
-title = "Rival Schools: United by Fate"
+disc_count = 2
 serials = ["SLUS-00681", "SLUS-00771"]
-programs = ["arcade", "evolution"]
-program = "arcade"
-exe_name = "Rival_Schools_Arcade"
-shortcut = "Rival Schools - Arcade Disc"
-
-[framework]
-name = "PSXRecomp"
-repository = "https://github.com/Alexbeav/psxrecomp.git"
-commit = "578bd3bedd48e2403a5d3de1cdc3eb260065ed7d"
-tree = "a0aa850abb6e2c6c6e9fa19f1c3d9b5446f2f65d"
-recomp_ui_commit = "5302f1fc0823afb1a9c4554036902bb5b48fd896"
-license = "See the pinned dependency license; this binding does not approve commercial use."
-
-[release_binding]
-source_commit = "5420458ad90a81ca73d8128ebe719d8e1d3e9e2b"
-current_title_version = "0.1.0"
-current_public_topology = "owned-input-kit-only"
-current_public_release = "none"
-current_package_platform = "none-promoted"
-manual_test = "operator-accepted-reported-symptoms-private-build-only"
-linux_qualification = "pending-exact-package-and-native-test"
-macos_qualification = "testing-waived-by-alex-2026-09-14; packaging-gates-still-apply"
-publication = "preparatory; public publication is a separate approval"
-retcomm_submission = "not-authorized"
-
-[limits]
-maximum_local_generated_gib = 20
-maximum_single_trace_gib = 8
-
-[paths]
-local_context = ".local-context"
-generated = "generated"
-captures = "out/captures"
-traces = "out/traces"
-packages = "dist"
-
-[release]
-version = "0.1.0"
-platform = "multi-platform"
-supported_platforms = ["windows-x64", "linux-x64", "macos-arm64", "macos-x64"]
-graduation_state = "bootstrap_verified"
-public_package_status = "not-published"
+executable_paths = ["SLUS_006.81", "SLUS_007.71"]
+program_model = "program-set"
+# One set: disc 1 boots the Arcade Disc (programs/arcade), disc 2 boots the
+# Evolution Disc (programs/evolution). Each program's own project-manifest.toml
+# holds its executable identity.
+set_file = "set.toml"
 
 [bios]
 required = true
 profile = "SCPH1001"
 size = 524288
 sha256 = "71af94d1e47a68c11e8fdb9f8368040601514a42a5a399cda48c7d3bff1e99d3"
+
+[framework]
+name = "PSXRecomp"
+repository = "https://github.com/Alexbeav/psxrecomp.git"
+commit = "75c035e7e87fd5d30bbbacec0e67f672840f6fd1"
+tree = "40521f0b9cc79da835cf2b7e770fa0df4f2ea126"
+recomp_ui_commit = "5302f1fc0823afb1a9c4554036902bb5b48fd896"
+license = "See the pinned dependency license; this binding does not approve commercial use."
+pin = "pin I 0.1.23"
+
+[release]
+version = "0.2.0"
+private_only = true
+profile_status = "CI training pending"

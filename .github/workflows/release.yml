@@ -98,9 +98,12 @@ jobs:
       shell: bash
       run: |
         set -euo pipefail
-        printf '%s\n' "${RELEASE_VERSION}" >VERSION
-        perl -0pi -e 's/(\[release\][^\[]*?\nversion\s*=\s*")[^"]*/${1}$ENV{RELEASE_VERSION}/s' project-manifest.toml
-        grep -A1 '^\[release\]' project-manifest.toml
+        # The set and each of its programs carry the one release version.
+        for d in . programs/arcade programs/evolution; do
+          printf '%s\n' "${RELEASE_VERSION}" >"${d}/VERSION"
+          perl -0pi -e 's/(\[release\][^\[]*?\nversion\s*=\s*")[^"]*/${1}$ENV{RELEASE_VERSION}/s' "${d}/project-manifest.toml"
+          grep -A1 '^\[release\]' "${d}/project-manifest.toml"
+        done
         echo "VERSION=$(cat VERSION)"
     - name: Validate version, pins, and launch names
       run: python3 .release/release_package_gate.py --source . --version "$RELEASE_VERSION" --preflight --output "$RUNNER_TEMP/source-gate.json"
@@ -182,19 +185,26 @@ jobs:
       shell: bash
       run: |
         set -euo pipefail
-        printf '%s\n' "${RELEASE_VERSION}" >VERSION
-        perl -0pi -e 's/(\[release\][^\[]*?\nversion\s*=\s*")[^"]*/${1}$ENV{RELEASE_VERSION}/s' project-manifest.toml
-        grep -A1 '^\[release\]' project-manifest.toml
+        # The set and each of its programs carry the one release version.
+        for d in . programs/arcade programs/evolution; do
+          printf '%s\n' "${RELEASE_VERSION}" >"${d}/VERSION"
+          perl -0pi -e 's/(\[release\][^\[]*?\nversion\s*=\s*")[^"]*/${1}$ENV{RELEASE_VERSION}/s' "${d}/project-manifest.toml"
+          grep -A1 '^\[release\]' "${d}/project-manifest.toml"
+        done
         echo "VERSION=$(cat VERSION)"
     - name: Record framework revisions
       shell: bash
       run: bash psxrecomp/tools/ci/record_pins.sh
     - name: Lint boot-EXE name consistency
       shell: bash
-      run: bash psxrecomp/tools/ci/check_boot_exe.sh .
+      run: |
+        set -euo pipefail
+        for d in programs/arcade programs/evolution; do bash psxrecomp/tools/ci/check_boot_exe.sh "${d}"; done
     - name: Setup host mode (no game C / BIOS backends in CI)
       shell: bash
-      run: bash scripts/clear_generated.sh
+      run: |
+        set -euo pipefail
+        for d in . programs/arcade programs/evolution; do bash scripts/clear_generated.sh --root "${d}"; done
     - name: Setup MSYS2 (Windows)
       if: runner.os == 'Windows'
       uses: msys2/setup-msys2@v2
@@ -424,7 +434,9 @@ jobs:
         # artifact, not the intent.
         ZIP=$(ls dist/rivalschools-*-"${{ matrix.artifact }}".zip | head -1)
         echo "checking ${ZIP}"
-        MANIFESTS=$(unzip -l "${ZIP}" | grep -c 'mods/bundled/.*/manifest\.toml' || true)
+        # A set ships no root mods/bundled: the catalog travels as the framework's
+        # mods/builtin/packages, which each program's rebuild stages beside its exe.
+        MANIFESTS=$(unzip -l "${ZIP}" | grep -cE 'mods/(bundled|builtin/packages)/.*/manifest\.toml' || true)
         echo "mod manifests in zip: ${MANIFESTS}"
         if [[ "${MANIFESTS}" -lt 1 ]]; then
           echo "::error::release zip ships no mod catalog (mods/bundled/*/manifest.toml)" >&2

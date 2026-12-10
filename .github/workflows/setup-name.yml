@@ -25,4 +25,4 @@ jobs:
         shell: bash
         run: |
           set -euo pipefail
-          python tests/test_setup_exe_name.py
+          for d in programs/arcade programs/evolution; do python "${d}/tests/test_setup_exe_name.py"; done

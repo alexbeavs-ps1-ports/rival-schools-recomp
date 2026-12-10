@@ -153,6 +153,13 @@ def audit_archive(path: Path, repo: str, expected: dict[str, str]) -> dict[str, 
             "catalog_identity.json", "README.md", "README-SETUP.txt",
             "framework_pins.txt",
         }
+        programs = expected.get("programs") or []
+        if programs:
+            # A set: set.toml at the root, each program's recipe in its own folder.
+            required -= {"game.toml", "catalog_identity.json"}
+            required.add("set.toml")
+            for folder in programs:
+                required |= {f"{folder}/game.toml", f"{folder}/catalog_identity.json"}
         if expected.get("openbios_required", False):
             required.add("psxrecomp/bios/OpenBIOS.LICENSE")
         missing = sorted(required.difference(names))

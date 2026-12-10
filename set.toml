@@ -1,0 +1,44 @@
+# Rival Schools: United by Fate (USA): one game, two programs. Disc 1 (Arcade
+# Disc) and disc 2 (Evolution Disc) each boot their own program. Setup builds
+# both from their own folders under programs/ and joins them into one folder
+# that shares saves.
+[set]
+name = "rival-schools"
+title = "Rival Schools: United by Fate"
+exe_name = "Rival_Schools"
+bios_stem = "SCPH1001"
+serials = ["SLUS-00681", "SLUS-00771"]
+programs = ["arcade", "evolution"]
+
+[game]
+# name and the next keys are here only so that the set's setup program can load
+# this file and open its window. They are the Arcade Disc's. No tool reads them
+# as a program's values: each program is generated and built from its own game.toml.
+name = "Rival Schools: United by Fate"
+exe = "programs/arcade/disc/SLUS_006.81"
+load_address = "0x80010000"
+entry_pc = "0x80010008"
+text_size = "0x00085000"
+stack_base = "0x801FFFF0"
+discs = ["disc/Rival Schools - United by Fate (USA) (Disc 1) (Arcade Disc).cue", "disc/Rival Schools - United by Fate (USA) (Disc 2) (Evolution Disc).cue"]
+disc_serials = ["SLUS-00681", "SLUS-00771"]
+
+[recompiler]
+# As above: read by the setup program's loader only.
+bios_config = "psxrecomp/bios/SCPH1001.toml"
+seeds = "programs/arcade/seeds/ghidra_funcs.txt"
+out_dir = "generated"
+
+[program.arcade]
+folder = "programs/arcade"
+exe_name = "Rival_Schools_Arcade"
+shortcut = "Rival Schools - Arcade Disc"
+serials = ["SLUS-00681"]
+positions = [1]
+
+[program.evolution]
+folder = "programs/evolution"
+exe_name = "Rival_Schools_Evolution_Disc"
+shortcut = "Rival Schools - Evolution Disc"
+serials = ["SLUS-00771"]
+positions = [2]
